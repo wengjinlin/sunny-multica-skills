@@ -11,7 +11,7 @@
 不适用：
 
 - 业务附件上传（保存到单据） → [CommonFileUpload.md](../components/CommonFileUpload.md)
-- 页面内小量数据录入 → 表格弹窗行编辑（[table-modal](./table-modal.md)）
+- 页面内小量数据录入 → 表格弹窗行编辑（[form-table-modal](./form-table-modal.md)）
 
 ## 2. 标准用法（两步）
 

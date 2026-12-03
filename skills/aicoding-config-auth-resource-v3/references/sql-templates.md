@@ -4,7 +4,7 @@
 >
 > **注释排版硬规则（受限人工通道只认连续平铺语句）**：每段执行 SQL 的注释**只写段头**——段号 + 说明 + 预期值集中在段头注释里；**SQL 语句之间不插注释、语句行尾不挂注释**，一个段 = 段头注释块 + 连续平铺的多条 SQL。
 
-## 文件骨架（六段）
+## 文件骨架（五段）
 
 ```sql
 -- =====================================================================
@@ -14,17 +14,6 @@
 -- 幂等：全部 MERGE，可重复执行
 -- 回滚：按文末回滚段执行 DELETE
 -- =====================================================================
-
--- 0. 前置观测（人工执行后把输出贴回判读）：
---    前 3 查计数应 0 行，非 0 先判读再继续；第 4 查应 0 且执行后仍 0
---    后 3 查为惯例观测：C_AREA 拼写核对、『新增』行核对 C_STOREMETHOD 承载与惯例列、C_ICON 取值惯例（供第 4 段与图标对齐）
-SELECT COUNT(*) FROM AUTH_RES_MENU          WHERE C_URL LIKE '/{模块路由前缀}%';
-SELECT COUNT(*) FROM AUTH_MODULE_URL        WHERE C_URL LIKE '/{模块路由前缀}/%';
-SELECT COUNT(*) FROM AUTH_RES_BUTTON        WHERE N_PARKEYID IN (SELECT ID FROM AUTH_RES_MENU WHERE C_URL LIKE '/{模块路由前缀}%');
-SELECT COUNT(*) FROM AUTH_ROLE_RESOURCE_URL WHERE C_URL LIKE '/{模块路由前缀}/%';
-SELECT DISTINCT C_AREA FROM AUTH_RES_BUTTON;
-SELECT ... FROM AUTH_RES_BUTTON b JOIN AUTH_RES_MENU m ... WHERE b.C_NAME='新增';
-SELECT C_MODNAME, C_ICON FROM AUTH_RES_MENU WHERE C_ICON IS NOT NULL AND ROWNUM <= 10;
 
 -- 1. 菜单树：一级目录行（C_VIEWPATH='Layout'，N_PARKEYID=0）
 <目录 MERGE>
@@ -40,11 +29,6 @@ SELECT C_MODNAME, C_ICON FROM AUTH_RES_MENU WHERE C_ICON IS NOT NULL AND ROWNUM 
 
 -- 5. API 放行（本段无 SQL）——注释说明放行走权限系统 UI 真实角色绑定
 <放行说明注释>
-
--- =====================================================================
--- 验证 SELECT（人工执行后把输出贴回 issue，agent 判读；预期行数写注释）
--- =====================================================================
-<验证 SELECT>
 
 -- =====================================================================
 -- 回滚（按需人工执行，注释形式 DELETE，顺序：按钮 → 接口 → 菜单）
@@ -113,9 +97,9 @@ WHEN NOT MATCHED THEN
 要点：
 
 - 按钮行没有 URL 列，判重键 = `N_PARKEYID + C_NAME`；父行 ID 子查询放 USING 子句（MERGE 的 ON 不能直接写子查询）。
-- `C_AREA`：查询列表页工具栏区域——取值以第 0 段 `SELECT DISTINCT C_AREA` 实际输出为准（模板按 `searchTable` 写，若现库为其它拼写则替换）。
+- `C_AREA`：查询列表页工具栏区域，模板按 `searchTable` 写；⚠️ 字典列注释枚举拼作 `searchTabel`（错的），以 `searchTable` 为准。
 - **按钮 code 写 `C_STOREMETHOD`**（前端实证：`params.button.code` 映射 `cStoremethod`，页面按 `=== 'add'` 分发）。**不要写 C_CALLMETHOD**——那是调后端方法列（导出方法配置/导入后台接口），新增/修改类按钮留空。
-- code 取值：新增 = `add`（前端代码实证）；修改/启用/禁用/导入/导出无本地实证——观测现库同类按钮行对齐，无参照列封闭式问题问发起人，不猜。
+- code 取值：新增 = `add`（前端代码实证）；修改/启用/禁用/导入/导出无本地实证——封闭式问题问发起人，不猜。
 - **`C_ICON` 按固定映射填（硬规范，不语义匹配）**：
 
 | 操作 | code（待实证项除外） | 图标 |
@@ -127,7 +111,7 @@ WHEN NOT MATCHED THEN
 | 导入 | 待确认 | `lucide:folder-up` |
 | 导出 | 待确认 | `lucide:folder-down` |
 
-- 未实证列（C_VALID/C_CLASS/C_TEMPLATETYPE）留空；现有『新增』行有非空惯例值则对齐补齐。文件注释头写明 C_AREA 拼写核对项。
+- 未实证列（C_VALID/C_CLASS/C_TEMPLATETYPE）留空。
 
 ## 放行说明段（无 SQL，固定注释模板）
 
@@ -150,17 +134,9 @@ WHEN NOT MATCHED THEN
 
 **任何形态都不产 AUTH_ROLE_RESOURCE_URL 行**（业务接口不放 EVERYONE，放行走 UI 真实角色绑定）。
 
-## 验证与回滚（骨架）
+## 回滚（骨架）
 
 ```sql
--- 验证 SELECT（人工执行后把输出贴回 issue，agent 判读）：
--- 预期：菜单行 N+1（含目录）；AUTH_MODULE_URL 行 M；按钮行 K；末查 COUNT 预期 0（UI 绑定角色后才会非 0）
-SELECT ID, C_MODNUMB, C_MODNAME, C_URL, C_TYPE, C_VIEWPATH, C_VIEWNAME, C_SHOW, C_ICON, N_PARKEYID
-  FROM AUTH_RES_MENU WHERE C_URL LIKE '/{模块路由前缀}%' ORDER BY N_PARKEYID, C_URL;
-SELECT ID, N_MODULEID, C_URL, C_TYPE, C_DESC FROM AUTH_MODULE_URL WHERE C_URL LIKE '/{模块路由前缀}/%' ORDER BY C_URL;
-SELECT ID, C_NAME, N_PARKEYID, C_AREA, C_STOREMETHOD, C_ICON, C_SIGN, C_AUTH
-  FROM AUTH_RES_BUTTON WHERE N_PARKEYID IN (SELECT ID FROM AUTH_RES_MENU WHERE C_URL LIKE '/{模块路由前缀}%');
-SELECT COUNT(*) AS cnt FROM AUTH_ROLE_RESOURCE_URL WHERE C_URL LIKE '/{模块路由前缀}/%';
 -- 回滚（按需人工执行，注释形式 DELETE，顺序：按钮 → 接口 → 菜单）
 -- DELETE FROM AUTH_RES_BUTTON WHERE N_PARKEYID IN (SELECT ID FROM AUTH_RES_MENU WHERE C_URL LIKE '/{模块路由前缀}%');
 -- DELETE FROM AUTH_MODULE_URL WHERE C_URL LIKE '/{模块路由前缀}/%';

@@ -36,7 +36,9 @@ metadata:
 | ------------ | ------ |
 | 查询列表页（搜索栏 + 表格 + 分页 + 工具栏） | [`references/page-patterns/query-list.md`](references/page-patterns/query-list.md) |
 | 新增 / 编辑弹窗（表单） | [`references/modules/form-modal.md`](references/modules/form-modal.md) |
-| 弹窗内「表单 + 明细表格」一次提交 | [`references/modules/table-modal.md`](references/modules/table-modal.md) |
+| 弹窗内「表单 + 明细表格」一次提交 | [`references/modules/form-table-modal.md`](references/modules/form-table-modal.md) |
+| 弹窗「表单+明细」只读展示 / 只勾选不编辑 / 多模式渲染（mode 切按钮勾选列） | 仍走 [`references/modules/form-table-modal.md`](references/modules/form-table-modal.md)（明细列资源配 `span` 即只读、`checkbox-config.checkMethod` 条件禁选、列全量注册+代码 filter——见其 §3.3，**不要进 custom-modal**） |
+| 自定义形态弹窗（表格区非 CommonTable 标准数据列、纯自定义布局） | [`references/modules/custom-modal.md`](references/modules/custom-modal.md) |
 | 工具栏导入 Excel | [`references/modules/import.md`](references/modules/import.md) |
 | 工具栏导出 Excel | [`references/modules/export.md`](references/modules/export.md) |
 | 弹窗选择业务实体（选物料 / 客户 / 司机…） | [`references/components/KunkkaSearchDialog.md`](references/components/KunkkaSearchDialog.md)（多选带已选栏看 [MulSearchDialog.md](references/components/MulSearchDialog.md)） |
@@ -66,8 +68,8 @@ metadata:
 | -------- | -------- | -------------- |
 | 查询列表页 | `queryListTemplate.vue` + `@/mixins/list` + `vuexTemplate.js` + `apiTemplate.js` | [`references/page-patterns/query-list.md`](references/page-patterns/query-list.md) |
 | 表单弹窗（新增 / 编辑） | `formDialogTemplate.vue` + `@/mixins/formModal` | [`references/modules/form-modal.md`](references/modules/form-modal.md) |
-| 表单 + 明细表格弹窗 | `formTableDialogTemplate.vue` | [`references/modules/table-modal.md`](references/modules/table-modal.md) |
-| 表单 + 多 Tab 明细弹窗 | `formTabsDialogTemplate.vue` + `@/mixins/formTabsModal` | [table-modal.md](references/modules/table-modal.md) §5 变体 |
+| 表单 + 明细表格弹窗 | `formTableDialogTemplate.vue`（明细可编辑与只读/条件勾选/多模式均走此模板，只读明细见 form-table-modal §3.3） | [`references/modules/form-table-modal.md`](references/modules/form-table-modal.md) |
+| 表单 + 多 Tab 明细弹窗 | `formTabsDialogTemplate.vue` + `@/mixins/formTabsModal` | [form-table-modal.md](references/modules/form-table-modal.md) §5 变体 |
 | Excel 导入 | 全局组件 `<importDialog />` + 资源按钮 `daoru/show`（自包含流程） | [`references/modules/import.md`](references/modules/import.md) |
 | Excel 导出 | 全局组件 `<exportDialog />` + 资源按钮 `daochu/show`（自包含流程） | [`references/modules/export.md`](references/modules/export.md) |
 

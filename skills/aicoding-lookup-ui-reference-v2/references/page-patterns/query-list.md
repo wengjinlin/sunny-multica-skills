@@ -20,7 +20,7 @@
 不适用：
 
 - 纯录入无列表 → 只写表单弹窗（[form-modal](../modules/form-modal.md)）
-- 主从明细一次提交 → [table-modal](../modules/table-modal.md)
+- 主从明细一次提交 → [form-table-modal](../modules/form-table-modal.md)
 - 独立弹窗选业务实体 → `KunkkaSearchDialog`（[KunkkaSearchDialog.md](../components/KunkkaSearchDialog.md)）
 
 ## 2. 文件结构（Query 三件套 + 弹窗兄弟）
@@ -282,5 +282,5 @@ export default {
 
 - **模板与 mixin**：[src/template/](../../../../../src/template/)（queryListTemplate.vue / apiTemplate.js / vuexTemplate.js）、[src/mixins/list.js](../../../../../src/mixins/list.js)、[src/mixins/configurationFile/utils.js](../../../../../src/mixins/configurationFile/utils.js)（资源→schema 的心脏）
 - **组件文档**：[KunkkaUxGrid.md](../components/KunkkaUxGrid.md)、[KunkkaForm.md](../components/KunkkaForm.md)（搜索栏由它渲染）、[KunkkaSearchDialog.md](../components/KunkkaSearchDialog.md)
-- **弹窗集成**：[form-modal](../modules/form-modal.md) / [table-modal](../modules/table-modal.md)、[import.md](../modules/import.md) / [export.md](../modules/export.md)
+- **弹窗集成**：[form-modal](../modules/form-modal.md) / [form-table-modal](../modules/form-table-modal.md)、[import.md](../modules/import.md) / [export.md](../modules/export.md)
 - **真实代码**：[demoQuery.vue](../../../../../src/views/demo/querylist/demoQuery.vue)（官方 demo）+ [src/template/vuexTemplate.js](../../../../../src/template/vuexTemplate.js) + [src/template/apiTemplate.js](../../../../../src/template/apiTemplate.js)（三件套源文件）

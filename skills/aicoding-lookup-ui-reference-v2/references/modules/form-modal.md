@@ -12,7 +12,7 @@
 
 不适用：
 
-- 弹窗内还有明细表格一次提交 → [table-modal](./table-modal.md)
+- 弹窗内还有明细表格一次提交 → [form-table-modal](./form-table-modal.md)
 - 轻量确认 → `MessageBox.confirm()`，不要为此开全量弹窗
 - 整页表单 → 框架惯例仍是弹窗（宽 `width="960px"`）
 

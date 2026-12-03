@@ -142,5 +142,5 @@ methods: {
 ## 7. 关联资源
 
 - **相关组件**：[KunkkaForm.md](KunkkaForm.md)（表单弹窗内含物）、[CommonTable.md](CommonTable.md)（明细表格弹窗内含物）、importDialog / exportDialog（内部也用它）
-- **标准模板**：[form-modal](../modules/form-modal.md) / [table-modal](../modules/table-modal.md)
+- **标准模板**：[form-modal](../modules/form-modal.md) / [form-table-modal](../modules/form-table-modal.md)
 - **真实代码**：[src/template/formDialogTemplate.vue](../../../../../src/template/formDialogTemplate.vue)（官方模板）

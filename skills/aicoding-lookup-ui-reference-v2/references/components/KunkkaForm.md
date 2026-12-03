@@ -13,7 +13,8 @@
 不适用：
 
 - 搜索栏 → 配资源 `cArea='searchForm'`，由 `kunkka-ux-grid` 渲染（[query-list](../page-patterns/query-list.md)）
-- 纯展示 → 文本 / `el-descriptions` 思路
+- 弹窗带明细表格 → [form-table-modal](../modules/form-table-modal.md)（表头 kunkka-form + 明细 CommonTable 组合）
+- 纯展示 → 字段配 `disabled` 只读（**不要配 `span`，见 §4.2 警告**）；「只读表头+明细」组合走 form-table-modal
 
 ## 2. 导入
 
@@ -106,7 +107,7 @@ formData: {
 
 | 键 | 说明 |
 |----|------|
-| `components` | 控件类型：`Input` / `InputNumber` / `Select` / `Radio` / `RadioGroup` / `Switch` / `DatePicker` / `InputSearch`（放大镜）/ `SelectSearch`（标签+放大镜）/ `Autocomplete` / `CheckBox`（带全选）/ `CustomizeSelect` / `Upload` / `Cascader` / `Slot`（自定义插槽） |
+| `components` | 控件类型：`Input` / `InputNumber` / `Select` / `Radio` / `RadioGroup` / `Switch` / `DatePicker` / `InputSearch`（放大镜）/ `SelectSearch`（标签+放大镜）/ `Autocomplete` / `CheckBox`（带全选）/ `CustomizeSelect` / `Upload` / `Cascader` / `Slot`（自定义插槽）。**⚠️ 没有 `span` 类型**——内部组件映射表不含 `span`，配了渲染为空白；只读字段用 `disabled`（或插槽自绘）。表格列的 `span` 只读是 CommonTable 的语义，两者别混 |
 | `label` / `prop` | 标签 / 字段名（对齐后端） |
 | `optionlist` | 选项数组 `{cKeyname, cKeynumb, cSlot}`（字典 / 枚举） |
 | `lg` / `md` | 单项栅格覆盖 |
@@ -157,6 +158,6 @@ formData: {
 ## 7. 关联资源
 
 - **相关组件**：[KunkkaModal.md](KunkkaModal.md)（表单弹窗外壳）、[KunkkaSearchDialog.md](KunkkaSearchDialog.md)（放大镜字段配套）、[KunkkaCustomizeSelect.md](KunkkaCustomizeSelect.md)（CustomizeSelect 字段）
-- **标准模板**：[form-modal](../modules/form-modal.md)、[table-modal](../modules/table-modal.md)、[query-list](../page-patterns/query-list.md)（搜索栏内嵌）
+- **标准模板**：[form-modal](../modules/form-modal.md)、[form-table-modal](../modules/form-table-modal.md)、[query-list](../page-patterns/query-list.md)（搜索栏内嵌）
 - **组件库参考**：`E:\kunkka组件库\kunkka\app\views\kunkka\kunkka-form.vue`（demo）、`E:\kunkka组件库\kunkka\app\views\kunkka\docs\kunkka-form\readme.md`（docs）
 - **真实代码**：[src/template/formDialogTemplate.vue](../../../../../src/template/formDialogTemplate.vue)（官方模板）、[src/views/demo/querylist/demoAdd.vue](../../../../../src/views/demo/querylist/demoAdd.vue)（官方 demo）

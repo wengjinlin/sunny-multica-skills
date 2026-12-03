@@ -8,7 +8,7 @@ metadata:
 
 # 权限资源 SQL 生成（auth-resource.sql，人工执行）
 
-把「新模块上线要在权限/资源系统配菜单+按钮」这一人工前置，沉淀成 agent 可标准生成的 SQL 工件。**只生成脚本，永不执行**——`auth-resource.sql` 与 `ddl-oracle.sql` 完全同等待遇：三件套（design.md + ddl-oracle.sql + auth-resource.sql）在编码前交办，由发起人统一人工执行、回帖贴验证 SELECT 输出，agent 判读。
+把「新模块上线要在权限/资源系统配菜单+按钮」这一人工前置，沉淀成 agent 可标准生成的 SQL 工件。**只生成脚本，永不执行**——`auth-resource.sql` 与 `ddl-oracle.sql` 完全同等待遇：三件套（design.md + ddl-oracle.sql + auth-resource.sql）在编码前交办，由发起人统一人工执行，agent 判读执行结果。
 
 ## 输入
 
@@ -47,7 +47,7 @@ metadata:
 ## 按钮行硬规范（v1.4）
 
 - **按钮 code 承载列 = `C_STOREMETHOD`**（前端实证：平台 `queryAreaResource` 返回 `resButtonList`，前端 `params.button.code` 即 `cStoremethod` 值，页面按 `=== 'add'` 分发）。`C_CALLMETHOD` 是另一用途——配置按钮调用的后端方法（导出方法/导入后台接口），**不是** code 列。
-- 操作 → code 取值：**新增 = `add`**（前端代码一手实证）。修改/启用/禁用/导入/导出的 code 枚举值尚无代码实证——生成前按第 0 段观测现库同类按钮行对齐，仍无参照则列封闭式问题问发起人，**不猜**。
+- 操作 → code 取值：**新增 = `add`**（前端代码一手实证）。修改/启用/禁用/导入/导出的 code 枚举值尚无代码实证——生成前封闭式问题问发起人，**不猜**。
 - **按钮 C_ICON 固定映射（硬规范，不做语义匹配）**：
 
 | 操作 | 图标 |
@@ -70,22 +70,20 @@ metadata:
 | 只读查询页 | 页面行 ×1 | 查询接口 ×1（C_TYPE=1） | 无 |
 | 新模块一级目录 | 目录行 ×1（C_VIEWPATH='Layout'，N_PARKEYID=0） | — | — |
 
-## 生成物结构（六段，SQL 风格对齐 ddl-oracle.sql）
+## 生成物结构（五段，SQL 风格对齐 ddl-oracle.sql）
 
 **注释排版硬规则**：每段执行 SQL 的注释只写段头（段号+说明+预期值集中段头注释块），SQL 语句之间不插注释、语句行尾不挂注释——段 = 段头注释 + 连续平铺的多条语句（与 ddl.sql 同一受限人工通道，只认连续平铺语句）。
 
 1. 注释头：change 名、目标库、执行方式=人工、红线声明
-2. 第 0 段前置观测：四表计数（应 0 行，非 0 先判读）+ 惯例观测（`SELECT DISTINCT C_AREA`、现有『新增』按钮行各列、现有菜单行 `C_ICON` 取值）供第 4 段与 C_ICON 对齐（按钮 code 列已实证 `C_STOREMETHOD`，观测仅为核对现库一致）
-3. 菜单树注册（第 1-2 段）：目录行 + 页面行，幂等 MERGE（C_URL 判重；子行 N_PARKEYID 用标量子查询取父行 ID）
-4. 接口登记（第 3 段）+ 按钮登记（第 4 段）：AUTH_MODULE_URL 行 + AUTH_RES_BUTTON 行（判重键 N_PARKEYID+C_NAME）
-5. 放行说明段（第 5 段，**无 SQL**）：注释写明放行走权限系统 UI 真实角色绑定，绑定前 SEC-00021 属预期
-6. 验证 SELECT（预期行数写进**段头注释**，含 AUTH_ROLE_RESOURCE_URL 预期 0 行）+ 回滚段（注释 DELETE，顺序：按钮 → 接口 → 菜单）
+2. 菜单树注册（第 1-2 段）：目录行 + 页面行，幂等 MERGE（C_URL 判重；子行 N_PARKEYID 用标量子查询取父行 ID）
+3. 接口登记（第 3 段）+ 按钮登记（第 4 段）：AUTH_MODULE_URL 行 + AUTH_RES_BUTTON 行（判重键 N_PARKEYID+C_NAME）
+4. 放行说明段（第 5 段，**无 SQL**）：注释写明放行走权限系统 UI 真实角色绑定，绑定前 SEC-00021 属预期
+5. 回滚段（注释 DELETE，顺序：按钮 → 接口 → 菜单）
 
 ## 交办流程（生成后）
 
 1. commit push 到 change 所在分支
-2. 在对应 issue 评论交办发起人：说明与 DDL 同等待遇、先跑第 0 段观测对齐（C_AREA 拼写；按钮现库惯例列）、执行后把验证 SELECT 输出贴回，并回贴页面菜单行 ID/C_MODNUMB 供前端 resourceConfig 回填、再到权限系统 UI 绑定到测试账号所属角色（即发起人给 Tester 配置 TEST_ROLE 环境变量时填的角色名；agent 无权查 env，交办文字只引用变量名不填具体值）
-3. 判读回贴输出：行数与字段值符合预期 → 触发 Tester 回归（前置：UI 角色绑定完成）；不符 → 按实际输出修正 SQL，再来一轮
+2. 在对应 issue 评论交办发起人：说明与 DDL 同等待遇、人工执行 auth-resource.sql、执行后回贴页面菜单行 ID/C_MODNUMB 供前端 resourceConfig 回填、再到权限系统 UI 绑定到测试账号所属角色（即发起人给 Tester 配置 TEST_ROLE 环境变量时填的角色名；agent 无权查 env，交办文字只引用变量名不填具体值）
 
 ## 注册后回填（发起人执行并回贴 ID/C_MODNUMB 后）
 
@@ -102,7 +100,7 @@ metadata:
 - 按钮图标自行语义匹配（必须按固定映射表：新增 copy-plus / 修改 pencil-sparkles / 启用 power / 禁用 power-off / 导入 folder-up / 导出 folder-down）；菜单图标则相反——按语义匹配，不套用按钮映射表
 - 修改/启用/禁用/导入/导出按钮的 code 值凭感觉编（只有 add 有前端实证，其余先观测现库、无参照列封闭式问题问发起人）
 - 菜单行表名写成 AUTH_MODULE_URL（菜单树=AUTH_RES_MENU，AUTH_MODULE_URL 是接口 URL 表）
-- 忘附回滚段 / 验证 SELECT → 发起人无法回贴，断链重演
+- 忘附回滚段 → 发起人无法回退，断链重演
 - 执行 SQL 语句之间或行尾夹注释（受限通道整块执行会断——注释只放段头，段内语句连续平铺）
 
 完整实例：`openspec/changes/add-warehouse-mgmt/auth-resource.sql`。

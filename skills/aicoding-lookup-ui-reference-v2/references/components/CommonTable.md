@@ -1,13 +1,13 @@
 # CommonTable 可编辑明细表格
 
-> vxe-table 封装的项目全局业务表格（**弹窗内明细 / 页面内嵌明细的标准件**）：按列 `components` 内置单元格编辑控件、必填红星表头、表格上方按钮栏、整表校验。与查询页主体的 `kunkka-ux-grid`（umy-ui）是两套——**明细编辑用本组件，查询列表用 ux-grid**。
+> vxe-table 封装的项目全局业务表格（**弹窗内明细 / 页面内嵌明细的标准件**）：按列 `components` 渲染控件（编辑列走 Input/Select/date 等，**只读列配 `span` 渲染纯文本**）、必填红星表头、表格上方按钮栏、整表校验。与查询页主体的 `kunkka-ux-grid`（umy-ui）是两套——**明细表格（含只读明细）用本组件，查询列表用 ux-grid**。
 
 > 来源：[src/components/Sunnyoptical/commonTable/index.vue](../../../../../src/components/Sunnyoptical/commonTable/index.vue)（[src/plugins/sunnyoptical.js](../../../../../src/plugins/sunnyoptical.js) 全局注册，标签 `<common-table>`）｜ 底层 vxe-table 3.6（[src/components/VXE/index.js](../../../../../src/components/VXE/index.js)）
 
 ## 1. 何时使用
 
-- 弹窗内明细表格（表单 + 明细一次提交，见 [table-modal](../modules/table-modal.md)）
-- 页面内嵌可编辑表格（`@/mixins/formTable`）
+- 弹窗内明细表格——可编辑明细（表单 + 明细一次提交）**与只读明细（列配 `span` + 条件勾选）都用本组件**，见 ［form-table-modal］(../modules/form-table-modal.md) §3.3
+- 页面内嵌表格（`@/mixins/formTable`）
 - 行内编辑 + 必填校验 + 增删行的任何明细场景
 
 不适用：
@@ -86,7 +86,8 @@ this.$refs['common-table'].removeCheckRow().catch(() => {
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `showCheckbox` | `boolean` | `true` | 首列多选框 |
+| `showCheckbox` | `boolean` | `true` | 首列多选框——**只读/确认模式必须显式传 `false`**（默认 true，漏写就是「不该勾的还能勾」） |
+| `checkbox-config` | `Object` | - | 透传 vxe：部分行禁选用 `{ checkMethod: ({ row }) => row.selectable === true }`（false 行自动置灰）；经 `$attrs` 直通 vxe-table |
 | `showIndex` | `boolean` | `true` | 序号列 |
 | `showExpand` | `boolean` | `false` | 展开行（配 `#expand` 插槽） |
 | `size` | `string` | `'mini'` | 尺寸 |
@@ -100,7 +101,7 @@ this.$refs['common-table'].removeCheckRow().catch(() => {
 | 键 | 说明 |
 |----|------|
 | `field` / `title` | 字段 / 标题 |
-| `components` | 内置编辑控件：`Input` / `Select`（选项 `params.optionlist`）/ `date` / `datetime` / `InputSearch`（放大镜，点击 emit `inputSearchClick`）；纯展示：`spanselect`（值经 `filterSelect` 过滤器按 `params.optionlist` 翻译成显示名，不可编辑） |
+| `components` | 渲染控件：`span`（**纯文本只读**，未识别值同走纯文本分支）/ `spanselect`（只读文本+按 `params.optionlist` 值翻译）/ `Input` / `Select`（选项 `params.optionlist`）/ `date` / `datetime` / `InputSearch`（放大镜，点击 emit `inputSearchClick`）/ `Slot`（页面插槽覆盖） |
 | `required` | `true` 时表头红星 + `validateTable()` 参与校验 |
 | `params.optionlist` | Select 选项 `[{cKeyname, cKeynumb}]` |
 | `disabled` / `multiple` / `filterable` | 布尔**或函数** `(row, field, item) => boolean`（按行动态控制） |
@@ -143,5 +144,5 @@ this.$refs['common-table'].removeCheckRow().catch(() => {
 ## 7. 关联资源
 
 - **相关组件**：[KunkkaModal.md](KunkkaModal.md)（弹窗外壳）、[KunkkaSearchDialog.md](KunkkaSearchDialog.md)（放大镜单元格）、[KunkkaUxGrid.md](KunkkaUxGrid.md)（查询页表格，注意区分）
-- **标准模板**：[table-modal](../modules/table-modal.md)、`@/mixins/formTable`（页面内嵌）
+- **标准模板**：［form-table-modal］(../modules/form-table-modal.md)、`@/mixins/formTable`（页面内嵌）
 - **真实代码**：[src/template/formTableDialogTemplate.vue](../../../../../src/template/formTableDialogTemplate.vue)（官方模板）、[src/views/demo/querylist/demoFormTableAdd.vue](../../../../../src/views/demo/querylist/demoFormTableAdd.vue)（官方 demo）

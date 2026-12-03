@@ -123,6 +123,6 @@ submitAction(data) {
 ## 7. 关联资源
 
 - **相关组件**：[MulSearchDialog.md](MulSearchDialog.md)（多选增强版）、[KunkkaForm.md](KunkkaForm.md)（InputSearch 字段）、[CommonTable.md](CommonTable.md)（表格内放大镜列）
-- **标准模板**：[form-modal](../modules/form-modal.md)、[table-modal](../modules/table-modal.md)、[query-list](../page-patterns/query-list.md)
+- **标准模板**：[form-modal](../modules/form-modal.md)、[form-table-modal](../modules/form-table-modal.md)、[query-list](../page-patterns/query-list.md)
 - **组件库参考**：`E:\kunkka组件库\kunkka\app\views\kunkka\docs\kunkka-search-dialog\readme.md`
 - **真实代码**：[src/template/queryListTemplate.vue](../../../../../src/template/queryListTemplate.vue)、[src/template/formDialogTemplate.vue](../../../../../src/template/formDialogTemplate.vue)（inputSearchClick → openInit → submitAction 回填全套）

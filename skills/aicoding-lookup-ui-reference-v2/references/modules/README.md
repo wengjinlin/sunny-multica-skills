@@ -5,8 +5,8 @@
 | 模块 | 组成 / 入口 | 文档 |
 |---|---|---|
 | 表单弹窗（新增 / 编辑 / 详情） | `formDialogTemplate.vue` + `@/mixins/formModal` | [form-modal.md](./form-modal.md) |
-| 表单 + 明细表格弹窗 | `formTableDialogTemplate.vue` | [table-modal.md](./table-modal.md) |
-| 多 Tab 明细弹窗 | `formTabsDialogTemplate.vue` + `@/mixins/formTabsModal` | [table-modal.md](./table-modal.md) §5 变体 |
+| 表单 + 明细表格弹窗 | `formTableDialogTemplate.vue` | [form-table-modal.md](./form-table-modal.md) |
+| 多 Tab 明细弹窗 | `formTabsDialogTemplate.vue` + `@/mixins/formTabsModal` | [form-table-modal.md](./form-table-modal.md) §5 变体 |
 | Excel 导入 | 全局 `<importDialog />` + 资源按钮 `daoru/show` | [import.md](./import.md) |
 | Excel 导出 | 全局 `<exportDialog />` + 资源按钮 `daochu/show` | [export.md](./export.md) |
 
