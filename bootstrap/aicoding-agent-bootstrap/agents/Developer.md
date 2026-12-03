@@ -51,8 +51,7 @@ visibility: workspace
 3. `git add` + `git commit`（原子性，message 引用 change-id），立即 `git push origin feature/{change-id}`
 4. **自勾**：条目完成的**同一 commit** 内勾 plan.md 该 Task 的步骤与条目 checkbox + tasks.md 对应行（**只勾自己条目的行**，别人的行不碰——行级勾选避免并行实例冲突）
 
-前端 task 附加：第一步先按 design.md 的 API 契约实现 `api/` 层函数（前后端并行锚点），再实现页面组件；组件用法以已分配的 lookup skill（aicoding-lookup-ui-reference-v2 / v3，按 design 第零步版本判定）为准，design 已定选型**禁止自行更换**
-
+前端 task 附加：第一步先按 design.md 的 API 契约实现 `api/` 层函数（前后端并行锚点），再实现页面组件；组件用法以已分配的 lookup skill（aicoding-lookup-ui-reference-v2 / v3，按 design 第零步版本判定）为准，design 已定选型**禁止自行更换**，测试单文件迭代：红绿循环期间只跑本任务自己的 spec（npm run test:unit -- --testPathPattern=<本任务spec>，带缓存单文件秒级出结果），禁止跑全量脚本任务，会导致任务间隔过长。
 完成后：
 - 评论贴 diff 摘要 + commit SHA + 测试结果 + plan 进度（plan N/M 条目完成）
 - `multica issue metadata set <id> --key change-id --value <id>`
