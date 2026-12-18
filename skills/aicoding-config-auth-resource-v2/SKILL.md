@@ -53,7 +53,7 @@ metadata:
 - `C_SIGN`：0=禁用 1=启用（默认写 1）；`C_TYPE`：1=菜单 4=超链接 5=弹窗 6=iframe -1=everyone 资源；菜单树查询传 types [0,1,4]
 - `C_ICON` 三体系（老框架无 lucide，v3 映射表全部不适用）：含 `baseicon-`/`el-icon-`/`iconfont` → 按字体 class 直用 `<i class>`；否则 = 本地 svg 文件名（`src/icons/svg/` 下 26 个，如 `form`/`table`）。菜单/页面行按现库同类行观测对齐选图标，无把握留空
 - `C_MODNUMB`：新行由 agent 自己生成 UUID（全局唯一，不与现库撞即可）
-- 其余惯例列：`C_SYSTEM`＝目标系统标识（取目标前端 `.env` 的 `VUE_APP_CURRENT_SYSTEM` 值，**按仓库实际取值，不硬编码**）、`D_CREDATE=sysdate`、`C_AUTH='1'`
+- 其余惯例列：`C_SYSTEM`＝目标系统标识（取目标前端 `.env` 系统变量：`VUE_APP_SYSTEM` JSON 数组的 `cSystem` 字段；老仓库平铺值 `VUE_APP_CURRENT_SYSTEM` 亦可——**按仓库实际取值，不硬编码**）、`D_CREDATE=sysdate`、`C_AUTH='1'`
 
 ## 按钮行硬规范（`src/mixins/configurationFile/utils.js` initButtonItem 实证）
 
@@ -71,7 +71,8 @@ metadata:
 | 导入 | `sunnyfont baseicon-import` |
 | 导出 | `sunnyfont baseicon-export` |
 
-- 其他操作（启用/禁用等无映射项）的图标按现库同类按钮行观测对齐；`C_CLASS` 同观测；`C_VALID`/`C_SIGN`/`N_ORDER`/`C_AUTH` 惯例值以观测对齐
+- 其他操作（启用/禁用等无映射项）的图标按现库同类按钮行观测对齐；`C_CLASS` 同观测；`C_VALID`/`C_SIGN`/`C_AUTH` 惯例值以观测对齐
+- `N_ORDER`＝按钮序号：按 design.md 按钮清单顺序从 1 起连续编号（同一父菜单行/页面独立编号），**不全部写 0**
 
 ## 字段资源行（老框架特有，v3 无此节）
 
@@ -105,7 +106,7 @@ metadata:
 - 生成 ANY `AUTH_ROLE_RESOURCE_URL` 写语句（含 EVERYONE）——业务接口禁用；放行只走 UI 角色绑定，绑定前 SEC-00021 是预期不是故障
 - 用 v3 的 lucide 图标映射（老框架是 sunnyfont `baseicon-*` / `el-icon-*` / 本地 svg 名三体系，lucide 前缀在老框架不渲染）
 - 按钮图标自行语义匹配或凭观测改写（五个固定操作必须按映射表：新增 baseicon-add / 修改 baseicon-update / 删除 baseicon-del / 导入 baseicon-import / 导出 baseicon-export）
-- C_SYSTEM 硬编码猜值（取目标前端 `.env` 的 `VUE_APP_CURRENT_SYSTEM`）
+- C_SYSTEM 硬编码猜值（取目标前端 `.env` 系统变量：`VUE_APP_SYSTEM` JSON 的 `cSystem` 字段；老仓库平铺值 `VUE_APP_CURRENT_SYSTEM`）
 - `C_SHOW` 写 1 想显示（反了，0 才显示）
 - 叶子页 `C_VIEWPATH` 不以 `/` 开头或带 .vue（require 直读，路径错点菜单无响应且无报错弹窗）
 - 按钮表单列漏 AUTH_RES_FIELD 行（老框架列表页表单/表格全空）

@@ -23,7 +23,7 @@
 | N_ORDER | 排序 | 前端当前未消费（getTreeRoutes 不读），可 0 |
 | C_ICON | 图标 | 菜单行 INSERT **显式写列**：lucide 图标体系（`lucide:<icon-name>`），按菜单/页面**语义匹配**选图标（前端 `meta.icon=cIcon` 直读，为空时有按名称 hash 的临时随机图标兜底）；按钮行图标不用语义匹配，用表三固定映射 |
 | C_AUTH | 角色权限 | 1=启用 0=不启用（按现有行惯例，默认 1） |
-| 其余 | C_CRENUMB/D_CREDATE(sysdate)/C_SYSTEM('ECQ')/N_LEVEL/C_META/TS/C_ADRES_CLASS/N_SENSITIVE | 按现有行；C_SYSTEM 固定 'ECQ' |
+| 其余 | C_CRENUMB/D_CREDATE(sysdate)/C_SYSTEM/N_LEVEL/C_META/TS/C_ADRES_CLASS/N_SENSITIVE | 按现有行；C_SYSTEM＝目标前端 `.env` 的 `VITE_APP_SYSTEM`（JSON 数组取 `cSystem` 字段，各仓库不同，**不硬编码**） |
 
 ## 表二：AUTH_MODULE_URL 菜单URL表（后端接口登记）
 
@@ -34,13 +34,13 @@
 | ID | 主键 | insert 省略 |
 | N_MODULEID | 所属菜单行 ID | 标量子查询 `(SELECT ID FROM AUTH_RES_MENU WHERE C_URL='/ckgl/rk')` |
 | C_URL | 后端接口 URL | `/ckgl/rk/selectForPage`、`/ckgl/rk/insert` |
-| C_TYPE | 类型 | `1`菜单接口 `2`按钮接口 `-1`系统通用/everyone |
+| C_TYPE | 类型 | **恒为 `1`**（查询/写接口一律写 1，不区分；列注释预留枚举 `-1`系统通用 `1`菜单 `2`按钮，`2` 属平台预留不使用——读库判读知识，不进生成物） |
 | C_DESC | 接口描述 | 中文，如 `物料入库-分页查询` |
 | C_CRENUMB / D_CREDATE(sysdate) / TS / N_CLICKNUM(0) | 公共列 | 省略/默认 |
 
 ## 表三：AUTH_RES_BUTTON 资源按钮表（按钮登记）
 
-查询列表页（querylist）的工具栏按钮登记在此表；与 AUTH_MODULE_URL 的 C_TYPE=2 接口行分工并存：接口行管鉴权 URL，按钮行管工具栏渲染。
+查询列表页（querylist）的工具栏按钮登记在此表；与 AUTH_MODULE_URL 接口行分工并存：接口行管鉴权 URL，按钮行管工具栏渲染。
 
 字段（平台实体 `AuthResButton` + `AuthResButtonMapperOracle.xml` 实证）：ID、C_NAME 按钮名称、N_PARKEYID→AUTH_RES_MENU 行 ID、C_AREA 区域（查询列表页工具栏，字典枚举 `searchTabel`）、**C_STOREMETHOD 对应 store 的方法（=按钮 code，前端匹配字段）**、C_VALID 是否校验（0:校验 1:不校验）、C_ICON 图标、C_SIGN、N_ORDER、C_AUTH、**C_CALLMETHOD 配置调用后端方法（导出方法配置/导入后台接口）**、C_CLASS、C_TEMPLATETYPE、C_SYSTEM、N_I18NDATA、C_SUB_AREA。
 
@@ -61,7 +61,7 @@
 | 导入 | `lucide:folder-up` |
 | 导出 | `lucide:folder-down` |
 
-填值惯例：C_NAME='新增'、N_PARKEYID=页面菜单行 ID、C_AREA='searchTable'、C_STOREMETHOD='add'、C_ICON='lucide:copy-plus'（固定映射）、C_SIGN='1'、N_ORDER=0、C_AUTH='1'、C_SYSTEM='ECQ'；未实证列（C_VALID/C_CLASS/C_TEMPLATETYPE）留空。
+填值惯例：C_NAME='新增'、N_PARKEYID=页面菜单行 ID、C_AREA='searchTable'、C_STOREMETHOD='add'、C_ICON='lucide:copy-plus'（固定映射）、C_SIGN='1'、N_ORDER=按钮序号（按 design.md 按钮清单顺序从 1 递增，不全部写 0）、C_AUTH='1'、C_SYSTEM='{系统标识}'（取目标前端 `.env` 的 `VITE_APP_SYSTEM` JSON `cSystem` 字段，不硬编码）；未实证列（C_VALID/C_CLASS/C_TEMPLATETYPE）留空。
 
 ## 表四：AUTH_ROLE_RESOURCE_URL 角色资源url表(用于缓存)——业务模块永不直写
 
@@ -76,4 +76,4 @@ jar 实证：`getAPIRole: select distinct c_rolenumb from auth_role_resource_url
 ## 安全与竞态注意
 
 - EVERYONE 资源对**未携带 token 的请求也放行**（框架语义）——正因如此业务接口禁用 EVERYONE，放行只走 UI 真实角色绑定。
-- UI 绑定角色后插入缓存行有秒级窗口个别请求仍 SEC-00021——redis `ECQ:URL_ROLENUMB` hash 兜底回填竞态，等 1 分钟重试，勿重复操作。
+- UI 绑定角色后插入缓存行有秒级窗口个别请求仍 SEC-00021——redis `{系统标识}:URL_ROLENUMB` hash 兜底回填竞态（前缀＝系统标识/redisPrefix，按目标库实际），等 1 分钟重试，勿重复操作。

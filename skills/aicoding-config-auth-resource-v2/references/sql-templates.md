@@ -1,6 +1,6 @@
 # auth-resource.sql 模板（Vue2 老框架，Oracle，幂等）
 
-> 风格对齐 ddl.sql：注释头 + 分段 + 文末回滚段。占位符 `{change-id}`、`{模块路由前缀}`（如 `sampleLedger`）、`{页面}`、`{组件名}`、`{系统标识}`（目标前端 `.env` 的 `VUE_APP_CURRENT_SYSTEM` 值，**按仓库实际取值，不硬编码**）按实际 change 替换。**业务接口永不写 EVERYONE / AUTH_ROLE_RESOURCE_URL。**
+> 风格对齐 ddl.sql：注释头 + 分段 + 文末回滚段。占位符 `{change-id}`、`{模块路由前缀}`（如 `sampleLedger`）、`{页面}`、`{组件名}`、`{系统标识}`（目标前端 `.env` 系统变量 `VUE_APP_SYSTEM` JSON 数组的 `cSystem` 字段；老仓库平铺值 `VUE_APP_CURRENT_SYSTEM`，**按仓库实际取值，不硬编码**）按实际 change 替换。**业务接口永不写 EVERYONE / AUTH_ROLE_RESOURCE_URL。**
 >
 > **注释排版硬规则（受限人工通道只认连续平铺语句）**：每段执行 SQL 的注释只写段头——段号 + 说明 + 预期值集中在段头注释里；SQL 语句之间不插注释、语句行尾不挂注释，一个段 = 段头注释块 + 连续平铺的多条 SQL。
 
@@ -50,7 +50,7 @@ WHEN NOT MATCHED THEN
   VALUES ('{新生成UUID}', '{模块中文名}', '{模块中文名}', 0, '1', s.c_url, 'Layout', NULL, '0', '1', '{观测对齐的图标}', 0, '1', NULL, '{系统标识}');
 ```
 
-要点：目录行 C_VIEWNAME 留空、C_TEMPLATETYPE 留空（模板类型属页面/弹窗行）；**C_SHOW='0' 是显示**；C_MODNUMB 由 agent 自己生成 UUID（全局唯一，不与现库撞即可）；C_SYSTEM 用 `{系统标识}` 占位（取目标前端 `.env` 的 `VUE_APP_CURRENT_SYSTEM`）。
+要点：目录行 C_VIEWNAME 留空、C_TEMPLATETYPE 留空（模板类型属页面/弹窗行）；**C_SHOW='0' 是显示**；C_MODNUMB 由 agent 自己生成 UUID（全局唯一，不与现库撞即可）；C_SYSTEM 用 `{系统标识}` 占位（取目标前端 `.env` 系统变量：`VUE_APP_SYSTEM` JSON 的 `cSystem` 字段，老仓库平铺值 `VUE_APP_CURRENT_SYSTEM`）。
 
 ## 页面行 MERGE（每页面一份）
 
@@ -89,12 +89,13 @@ USING (SELECT (SELECT ID FROM AUTH_RES_MENU WHERE C_URL = '/{模块路由前缀}
 ON (t.N_PARKEYID = s.menu_id AND t.C_NAME = '{按钮中文名}')
 WHEN NOT MATCHED THEN
   INSERT (C_NAME, N_PARKEYID, C_AREA, C_STOREMETHOD, C_SUB_AREA, C_ICON, C_SIGN, N_ORDER, C_AUTH, C_SYSTEM)
-  VALUES ('{按钮中文名}', s.menu_id, 'searchTable', '{handle}', '{操作列则columnTable，工具栏则NULL}', '{按固定映射或观测对齐图标}', '1', 0, '1', '{系统标识}');
+  VALUES ('{按钮中文名}', s.menu_id, 'searchTable', '{handle}', '{操作列则columnTable，工具栏则NULL}', '{按固定映射或观测对齐图标}', '1', {按钮序号}, '1', '{系统标识}');
 ```
 
 要点：
 
 - 判重键 = `N_PARKEYID + C_NAME`；父行 ID 子查询放 USING 子句。
+- `N_ORDER`＝按钮序号：按 design.md 按钮清单顺序从 1 起连续编号（同一父菜单行/页面独立编号），**不全部写 0**。
 - **handle 写 `C_STOREMETHOD`**（initButtonItem 实证 `handle: cStoremethod`），**不写 C_CALLMETHOD**。handle 必须与 design.md 页面分发串一致：新增 `add`、查询 `search`、重置 `reset`、删除 `del`、导入 `daoru/show`、导出 `daochu/show`、自定义 `模块/动作`。
 - 工具栏按钮不写 C_SUB_AREA（list.js 过滤 `!cSubArea`）；操作列按钮 `C_SUB_AREA='columnTable'`。
 - `C_AREA` 按父菜单行 C_TEMPLATETYPE 取值：查询页面模板（'0'）= `searchTable`（弹窗模板 '2'/'3' 表单区按钮= `form`、'3' 表格上方按钮= `table`，详表见 auth-tables.md 表三 C_AREA 行）；⚠️ 拼写实证为 `searchTable`（字典注释 searchTabel 是错的）。

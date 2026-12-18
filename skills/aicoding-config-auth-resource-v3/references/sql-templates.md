@@ -1,6 +1,6 @@
 # auth-resource.sql 模板（Oracle，幂等）
 
-> 风格对齐 `openspec/changes/{change-id}/ddl-oracle.sql`：注释头 + 分段 + 文末回滚段。占位符 `{change-id}`、`{模块路由前缀}`（如 `ckgl`）、`{页面}`、`{组件名}` 按实际 change 替换。**业务接口永不写 EVERYONE / AUTH_ROLE_RESOURCE_URL。**
+> 风格对齐 `openspec/changes/{change-id}/ddl-oracle.sql`：注释头 + 分段 + 文末回滚段。占位符 `{change-id}`、`{模块路由前缀}`（如 `ckgl`）、`{页面}`、`{组件名}`、`{系统标识}`（取目标前端 `.env` 的 `VITE_APP_SYSTEM` JSON 数组的 `cSystem` 字段，**不硬编码**）按实际 change 替换。**业务接口永不写 EVERYONE / AUTH_ROLE_RESOURCE_URL。**
 >
 > **注释排版硬规则（受限人工通道只认连续平铺语句）**：每段执行 SQL 的注释**只写段头**——段号 + 说明 + 预期值集中在段头注释里；**SQL 语句之间不插注释、语句行尾不挂注释**，一个段 = 段头注释块 + 连续平铺的多条 SQL。
 
@@ -21,7 +21,7 @@
 -- 2. 菜单树：页面行（C_TYPE='1'，C_VIEWPATH 直读 views，N_PARKEYID 挂目录行）
 <页面 MERGE × 每页面>
 
--- 3. 接口登记：AUTH_MODULE_URL（N_MODULEID 子查询挂页面行；C_TYPE 1=查询 2=按钮写接口）
+-- 3. 接口登记：AUTH_MODULE_URL（N_MODULEID 子查询挂页面行；C_TYPE 恒为 '1'，查询/写接口一律写 1）
 <接口 MERGE × 每接口>
 
 -- 4. 按钮资源：AUTH_RES_BUTTON（查询列表页按钮；N_PARKEYID 挂页面行）
@@ -46,10 +46,10 @@ WHEN NOT MATCHED THEN
   VALUES (LOWER(SUBSTR(s.guid,1,8)  ||'-'|| SUBSTR(s.guid,9,4)  ||'-'||
           SUBSTR(s.guid,13,4) ||'-'|| SUBSTR(s.guid,17,4) ||'-'||
           SUBSTR(s.guid,21,12)),
-          '{模块中文名}', '{模块中文名}', 0, '1', s.c_url, 'Layout', NULL, '0', '1', '{菜单图标}', 0, '1', 'ECQ');
+          '{模块中文名}', '{模块中文名}', 0, '1', s.c_url, 'Layout', NULL, '0', '1', '{菜单图标}', 0, '1', '{系统标识}');
 ```
 
-要点：`SYS_GUID()` 必须在 USING 子句**调用一次**（`RAWTOHEX(SYS_GUID()) AS guid`），INSERT 内只做 SUBSTR 格式化——调多次会拼出拼接怪 UUID。目录行 C_VIEWNAME 留空；**C_SHOW='0' 是显示**；**C_ICON 必须显式出现在 INSERT 列表**——取值 lucide 体系（`lucide:<icon-name>`），菜单/页面行**按语义匹配**选图标（如 `lucide:warehouse`）；无合适语义可 NULL（为空时前端有随机图标兜底）。
+要点：`SYS_GUID()` 必须在 USING 子句**调用一次**（`RAWTOHEX(SYS_GUID()) AS guid`），INSERT 内只做 SUBSTR 格式化——调多次会拼出拼接怪 UUID。目录行 C_VIEWNAME 留空；**C_SHOW='0' 是显示**；**C_ICON 必须显式出现在 INSERT 列表**——取值 lucide 体系（`lucide:<icon-name>`），菜单/页面行**按语义匹配**选图标（如 `lucide:warehouse`）；无合适语义可 NULL（为空时前端有随机图标兜底）。C_SYSTEM 用 `{系统标识}` 占位（取目标前端 `.env` 的 `VITE_APP_SYSTEM` JSON 数组的 `cSystem` 字段，不硬编码）。
 
 ## 页面行 MERGE（每页面一份）
 
@@ -64,10 +64,10 @@ WHEN NOT MATCHED THEN
           SUBSTR(s.guid,21,12)),
           '{页面中文名}', '{页面中文名}',
           (SELECT ID FROM AUTH_RES_MENU WHERE C_URL = '/{模块路由前缀}' AND C_TYPE = '1'),
-          '1', s.c_url, '/{模块路由前缀}/{组件文件名}', '{组件name}', '0', '1', '{菜单图标}', 0, '1', 'ECQ');
+          '1', s.c_url, '/{模块路由前缀}/{组件文件名}', '{组件name}', '0', '1', '{菜单图标}', 0, '1', '{系统标识}');
 ```
 
-要点：`C_VIEWPATH` 必须是从 `views/` 起算的相对路径（如 `/ckgl/RkQuery`，不含 .vue）；`C_VIEWNAME` = 组件 `defineOptions` name（keepAlive 唯一）；**`C_SHOW='0'` 是显示**；`C_ICON` 同目录行要点（显式写列，lucide 语义匹配或 NULL）。
+要点：`C_VIEWPATH` 必须是从 `views/` 起算的相对路径（如 `/ckgl/RkQuery`，不含 .vue）；`C_VIEWNAME` = 组件 `defineOptions` name（keepAlive 唯一）；**`C_SHOW='0'` 是显示**；`C_ICON` 同目录行要点（显式写列，lucide 语义匹配或 NULL）；`C_SYSTEM` 同目录行（`{系统标识}` 占位）。
 
 ## 接口登记 MERGE（AUTH_MODULE_URL，每接口一份）
 
@@ -81,7 +81,7 @@ WHEN NOT MATCHED THEN
           s.c_url, '1', '{页面中文名}-分页查询');
 ```
 
-`C_TYPE='2'` 用于按钮写接口（`/insert` 等）；`C_DESC` 中文描述。接口 URL 拼法 = `@RequestMapping` 值 + `/` + 方法名（本库惯例：selectForPage / insert）。
+`C_TYPE` 恒为 `'1'`（查询/写接口一律写 1，不区分）；`C_DESC` 中文描述。接口 URL 拼法 = `@RequestMapping` 值 + `/` + 方法名（本库惯例：selectForPage / insert）。
 
 ## 按钮登记 MERGE（AUTH_RES_BUTTON，每按钮一份）
 
@@ -91,12 +91,13 @@ USING (SELECT (SELECT ID FROM AUTH_RES_MENU WHERE C_URL = '/{模块路由前缀}
 ON (t.N_PARKEYID = s.menu_id AND t.C_NAME = '{按钮中文名}')
 WHEN NOT MATCHED THEN
   INSERT (C_NAME, N_PARKEYID, C_AREA, C_STOREMETHOD, C_ICON, C_SIGN, N_ORDER, C_AUTH, C_SYSTEM)
-  VALUES ('{按钮中文名}', s.menu_id, 'searchTable', '{按钮code}', '{按钮图标}', '1', 0, '1', 'ECQ');
+  VALUES ('{按钮中文名}', s.menu_id, 'searchTable', '{按钮code}', '{按钮图标}', '1', {按钮序号}, '1', '{系统标识}');
 ```
 
 要点：
 
 - 按钮行没有 URL 列，判重键 = `N_PARKEYID + C_NAME`；父行 ID 子查询放 USING 子句（MERGE 的 ON 不能直接写子查询）。
+- `N_ORDER`＝按钮序号：按 design.md 按钮清单顺序从 1 起连续编号（同一父菜单行/页面独立编号），**不全部写 0**。
 - `C_AREA`：查询列表页工具栏区域，模板按 `searchTable` 写；⚠️ 字典列注释枚举拼作 `searchTabel`（错的），以 `searchTable` 为准。
 - **按钮 code 写 `C_STOREMETHOD`**（前端实证：`params.button.code` 映射 `cStoremethod`，页面按 `=== 'add'` 分发）。**不要写 C_CALLMETHOD**——那是调后端方法列（导出方法配置/导入后台接口），新增/修改类按钮留空。
 - code 取值：新增 = `add`（前端代码实证）；修改/启用/禁用/导入/导出无本地实证——封闭式问题问发起人，不猜。
@@ -127,7 +128,7 @@ WHEN NOT MATCHED THEN
 | design.md 内容 | 产物 |
 |---|---|
 | 路由 children 一条 `/a/b`（查询列表页，组件 `views/a/B.vue` name `BQuery`） | 菜单页面行 1（C_VIEWPATH=`/a/B`，C_VIEWNAME=`BQuery`）+ AUTH_MODULE_URL 查询行 1（C_TYPE=1） |
-| 该页 resourceConfig 有 add 按钮且 Controller 有 insert | + AUTH_MODULE_URL 写接口行 1（C_TYPE=2）+ AUTH_RES_BUTTON 按钮行 1 |
+| 该页 resourceConfig 有 add 按钮且 Controller 有 insert | + AUTH_MODULE_URL 写接口行 1（C_TYPE=1）+ AUTH_RES_BUTTON 按钮行 1 |
 | 只读页（无按钮） | 仅查询接口相关行 |
 | 新业务域一级目录 | 目录行 1（C_VIEWPATH='Layout'，N_PARKEYID=0） |
 | Controller 其它写方法 | 与 insert 同法，行数与接口一一对应写进验证注释 |

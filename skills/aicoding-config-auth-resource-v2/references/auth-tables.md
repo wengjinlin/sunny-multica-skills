@@ -27,7 +27,7 @@
 | C_ICON | VARCHAR2(100) | 图标 | 三体系（Item.vue 实证）：值含 `baseicon-`/`el-icon-`/`iconfont` → `<i class>` 字体图标直用；否则 = 本地 svg 文件名（`src/icons/svg/` 26 个：ai/aizhoushu/computer/dashboard/example/form/keyboard/link/mobile/nested/password/setting/table/tree/user…）。**无 lucide**。按现库同类行观测对齐，无把握留空 |
 | N_SEARCHFORMLG | NUMBER | 查询表单栅格 | 按现有行 |
 | C_TEMPLATETYPE | VARCHAR2(50) | 模板类型 | `0`=查询页面模板（查询列表页菜单行写 0）；`1`=tabs 标签页弹窗模板 `2`=Form 弹窗模板（弹窗里就一个 form）`3`=Form+Table 弹窗模板（弹窗里 form+明细表格，表格是否可编辑由其中字段配置决定）`4`=Form+Tabs 弹窗模板 `-1`=自定义模板（没有匹配模板就写 -1）。弹窗行（C_TYPE='5'）按弹窗内容形态从 1/2/3/4/-1 中取值；仅目录行留空 |
-| C_SYSTEM | VARCHAR2(100) | 目标系统标识 | 取目标前端 `.env` 的 `VUE_APP_CURRENT_SYSTEM` 值（各仓库不同，**不硬编码**） |
+| C_SYSTEM | VARCHAR2(100) | 目标系统标识 | 取目标前端 `.env` 系统变量：`VUE_APP_SYSTEM` JSON 数组的 `cSystem` 字段（老仓库平铺值 `VUE_APP_CURRENT_SYSTEM`；各仓库不同，**不硬编码**） |
 | N_LEVEL | NUMBER | 层级 | 按现有行 |
 | N_DEFROLEID | NUMBER | 默认角色 ID | 按现有行 |
 | C_META | VARCHAR2(1000) | 额外属性 JSON | 可空 |
@@ -70,7 +70,7 @@
 | C_VALID | VARCHAR2(50) | 是否校验 | 0:校验 1:不校验，按现库同类行 |
 | C_ICON | VARCHAR2(100) | 图标 | **固定映射（硬规范，不做语义匹配、不观测）**：新增 `sunnyfont baseicon-add`；修改 `sunnyfont baseicon-update`；删除 `sunnyfont baseicon-del`；导入 `sunnyfont baseicon-import`；导出 `sunnyfont baseicon-export`。映射表之外的操作按现库同类行观测对齐 |
 | C_SIGN | VARCHAR2(50) | 启用 | '1' 默认 |
-| N_ORDER | NUMBER | 排序 | 0 默认 |
+| N_ORDER | NUMBER | 排序 | 按钮序号：按 design.md 按钮清单顺序从 1 起连续编号（每页独立），不全部写 0 |
 | C_AUTH | VARCHAR2(50) | 权限 | '1' 默认 |
 | C_CALLMETHOD | VARCHAR2(2000) | 调后端方法配置 | 导出方法/导入接口专用，普通按钮留空，**不是 handle 列** |
 | C_CLASS | VARCHAR2(200) | 按钮 class | 观测对齐 |

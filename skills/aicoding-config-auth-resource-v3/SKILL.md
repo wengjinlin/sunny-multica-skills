@@ -1,6 +1,6 @@
 ---
 name: aicoding-config-auth-resource-v3
-description: 新模块或新页面上线需要配置菜单/按钮权限资源时使用：从 design.md 的前端页面与按钮清单生成权限资源注册 SQL（openspec/changes/{change-id}/auth-resource.sql）。触发词：权限资源、菜单注册、按钮资源、AUTH_MODULE_URL、AUTH_RES_MENU、AUTH_RES_BUTTON、AUTH_ROLE_RESOURCE_URL、SEC-00021 没有进行配置、auth-resource.sql、三件套人工前置、二级菜单、C_VIEWPATH。适用 PM 在 stage 1 产出设计工件时；只生成 SQL 永不执行、只注册资源永不生成角色授权、业务接口永不加 EVERYONE。
+description: Vue3 新框架（Vite + lucide 图标 + resourceConfig 回填）新模块或新页面上线需要配置菜单/按钮权限资源时使用：从 design.md 的前端页面与按钮清单生成权限资源注册 SQL（openspec/changes/{change-id}/auth-resource.sql）。触发词：权限资源、菜单注册、按钮资源、AUTH_MODULE_URL、AUTH_RES_MENU、AUTH_RES_BUTTON、AUTH_ROLE_RESOURCE_URL、SEC-00021 没有进行配置、auth-resource.sql、三件套人工前置、二级菜单、C_VIEWPATH。本技能适用 Vue3 新框架前端；Vue2 老框架用 aicoding-config-auth-resource-v2，勿混用。适用 PM 在 stage 1 产出设计工件时；只生成 SQL 永不执行、只注册资源永不生成角色授权、业务接口永不加 EVERYONE。
 metadata:
   author: mika-ecq
   version: '1.8'
@@ -32,7 +32,7 @@ metadata:
 | 表 | 角色 | 关键列 |
 |---|---|---|
 | `AUTH_RES_MENU` 资源菜单表 | **菜单树**：一级目录 + 页面行，驱动前端路由与菜单栏 | `C_VIEWPATH`、`C_VIEWNAME`、`N_PARKEYID`、`C_TYPE`、`C_SHOW` |
-| `AUTH_MODULE_URL` 菜单URL表 | **后端接口 URL 登记**：表示菜单有哪些 url 接口，每 API 一行，`N_MODULEID` 挂菜单行 | `C_URL`、`N_MODULEID`、`C_TYPE`(1菜单/2按钮/-1 everyone) |
+| `AUTH_MODULE_URL` 菜单URL表 | **后端接口 URL 登记**：表示菜单有哪些 url 接口，每 API 一行，`N_MODULEID` 挂菜单行 | `C_URL`、`N_MODULEID`、`C_TYPE`(恒为 1) |
 | `AUTH_RES_BUTTON` 资源按钮表 | **工具栏按钮登记**：查询列表页按钮，`N_PARKEYID` 挂菜单行 | `C_NAME`、`C_AREA`、`C_STOREMETHOD`(code)、`C_ICON`(固定映射) |
 | `AUTH_ROLE_RESOURCE_URL` 角色资源url表(用于缓存) | **API 鉴权放行缓存**（`getAPIRole` 读此表）——业务模块永不直写，UI 角色绑定的产物 | 只读知识，不出现在生成物 |
 
@@ -43,6 +43,7 @@ metadata:
 - **`C_SHOW` 反向语义：0=显示，1=隐藏**（前端 `hideInMenu: cShow === '1'`），极易写反
 - `C_SIGN`：0=禁用 1=启用（默认启用）；`C_TYPE`：1=菜单 4=超链接 5=弹窗 6=iframe -1=everyone 资源（-1 行不进菜单树，属基础框架机制，业务模块不用）
 - `C_ICON` 菜单图标：INSERT **显式写列**（前端 `meta.icon = cIcon` 直读），取值 = **lucide 图标体系**（`lucide:<icon-name>`）。菜单/页面行按语义匹配选图标（如「物料入库」选入库语义图标）；`N_ORDER` 前端当前未消费，可 0；`C_MODNUMB` 现库 UUID 形态，`SYS_GUID()` 生成（必须在 USING 子句只调一次）
+- `C_SYSTEM`＝目标系统标识：取目标前端 `.env` 的 `VITE_APP_SYSTEM`（JSON 数组，取其中 `cSystem` 字段），**不硬编码**（各仓库不同）
 
 ## 按钮行硬规范（v1.4）
 
@@ -61,12 +62,13 @@ metadata:
 | 删除 | `lucide:trash-2` |
 
 菜单/页面行图标仍按语义匹配（见上节），两规则并存勿混用。
+- `N_ORDER`＝按钮序号：按 design.md 按钮清单顺序从 1 起连续编号（同一父菜单行/页面独立编号），**不全部写 0**
 
 ## 标准模式 → 资源行对应（模板见 [references/sql-templates.md](references/sql-templates.md)）
 
 | design.md 页面形态 | 菜单树 | AUTH_MODULE_URL | AUTH_RES_BUTTON |
 |---|---|---|---|
-| 查询列表页 + add 按钮 | 页面行 ×1（挂一级目录下） | 查询接口 ×1（C_TYPE=1）+ 写接口 ×1（C_TYPE=2） | 按钮行 ×1（C_NAME='新增'，C_STOREMETHOD='add'，C_ICON='lucide:copy-plus'） |
+| 查询列表页 + add 按钮 | 页面行 ×1（挂一级目录下） | 查询接口 ×1 + 写接口 ×1（C_TYPE 均为 1） | 按钮行 ×1（C_NAME='新增'，C_STOREMETHOD='add'，C_ICON='lucide:copy-plus'） |
 | 只读查询页 | 页面行 ×1 | 查询接口 ×1（C_TYPE=1） | 无 |
 | 新模块一级目录 | 目录行 ×1（C_VIEWPATH='Layout'，N_PARKEYID=0） | — | — |
 
@@ -92,6 +94,8 @@ metadata:
 ## 常见错误
 
 - 生成 ANY `AUTH_ROLE_RESOURCE_URL` 写语句（含 EVERYONE）——业务接口禁用；放行只走 UI 角色绑定，绑定前 SEC-00021 是预期不是故障
+- 写接口行 `C_TYPE` 写 `2`（列注释 `2:按钮` 是平台预留枚举，实践恒为 1——查询/写接口一律写 1）
+- `C_SYSTEM` 硬编码写死（取目标前端 `.env` 的 `VITE_APP_SYSTEM` JSON 数组的 `cSystem` 字段，各仓库不同）
 - `C_SHOW` 写 1 想显示（反了，0 才显示）
 - 叶子页 `C_VIEWPATH` 写成路由/漏了 views 下子目录（必须是从 views 起算的相对路径，如 `/ckgl/RkQuery`）
 - `SYS_GUID()` 在 INSERT 内调多次（会拼出拼接怪 UUID——只在 USING 子句调一次）
